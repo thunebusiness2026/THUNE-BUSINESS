@@ -27,3 +27,34 @@ input,select{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-r
 <img id="apercu" style="width:100%;display:none;border-radius:10px">
 <input id="nom" placeholder="Nom du produit, exemple: Chaussures">
 <input id="prix"
+<select id="categorie">
+<option>Chaussures</option><option>Tee-shirts</option>
+<option>Telephones</option><option>Autres</option>
+</select>
+<button onclick="publier()">Publier le produit</button>
+</div>
+<div id="liste"></div>
+<script>
+let imageData="";
+function ouvrir(){document.getElementById("formulaire").style.display="block"}
+document.getElementById("photo").onchange=e=>{
+let r=new FileReader();
+r.onload=()=>{imageData=r.result;let a=document.getElementById("apercu");a.src=imageData;a.style.display="block"};
+r.readAsDataURL(e.target.files[0]);
+};
+function publier(){
+let p={nom:nom.value,prix:prix.value,cat:categorie.value,img:imageData};
+if(!p.nom||!p.prix){alert("Ecris le nom et le prix");return}
+let produits=JSON.parse(localStorage.getItem("produits")||"[]");
+produits.unshift(p);
+localStorage.setItem("produits",JSON.stringify(produits));
+afficher();alert("Produit publie !");
+}
+function afficher(){
+let produits=JSON.parse(localStorage.getItem("produits")||"[]");
+liste.innerHTML=produits.map(p=>'<div class="produit">'+(p.img?'<img src="'+p.img+'">':'')+'<h3>'+p.nom+'</h3><p>'+p.cat+'</p><p class="prix">'+Number(p.prix).toLocaleString()+' GNF</p><button>Commander sur WhatsApp</button></div>').join("");
+}
+afficher();
+</script>
+</body>
+</html>
